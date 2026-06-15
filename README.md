@@ -31,12 +31,12 @@ python app.py
 
 ## Environment Variables (optional)
 
-| Variable        | Default           | Description              |
-|----------------|-------------------|--------------------------|
-| `QMB_ADMIN_USER` | `qmb_admin`     | Admin username           |
-| `QMB_ADMIN_PASS` | `quizmaniac2024`| Admin password           |
-| `QMB_SECRET`     | dev secret      | Flask session secret key |
-| `PORT`           | `5000`          | Server port              |
+| Variable         | Default            | Description              |
+|------------------|--------------------|--------------------------|
+| `QMB_ADMIN_USER` | `qmb_admin`        | Admin username           |
+| `QMB_ADMIN_PASS` | `quizmaniac2024`   | Admin password           |
+| `QMB_SECRET`     | dev secret         | Flask session secret key |
+| `PORT`           | `5000`             | Server port              |
 
 **For production**, always set `QMB_SECRET` to a long random string and change the admin credentials:
 
@@ -68,3 +68,4 @@ python app.py
 
 - **Username:** `qmb_admin`
 - **Password:** `quizmaniac2024`
+
