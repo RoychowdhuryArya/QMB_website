@@ -1,0 +1,23 @@
+- name: "President"
+  role: "Club President"
+  photo: ""
+
+- name: "Vice President"
+  role: "Vice President"
+  photo: ""
+
+- name: "Secretary"
+  role: "General Secretary"
+  photo: ""
+
+- name: "Quiz Master"
+  role: "Chief Quiz Master"
+  photo: ""
+
+- name: "Events Head"
+  role: "Head of Events"
+  photo: ""
+
+- name: "Outreach Head"
+  role: "Public Relations"
+  photo: ""
