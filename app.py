@@ -1,9 +1,11 @@
 """
 Quizmaniac BEings — Flask Backend
-Serves the site and a REST API. Content lives in SQLite (instance/qmb.db) and
-is seeded from data/*.yaml the first time the app runs.
+Serves the site and a REST API. With DATABASE_URL set (Vercel), content and
+images live in Postgres. Otherwise they live in instance/ (SQLite and files).
+A new database is seeded from data/*.yaml.
 """
 
+import hashlib
 import http.client
 import json
 import os
@@ -21,7 +23,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import click
 import yaml
 from flask import (
-    Flask, abort, jsonify, render_template, request, send_from_directory, session
+    Flask, Response, abort, g, has_request_context, jsonify, render_template,
+    request, send_from_directory, session
 )
 from markupsafe import Markup, escape
 from werkzeug.exceptions import HTTPException
@@ -33,6 +36,14 @@ SEED_DIR   = BASE_DIR / "data"
 DATA_DIR   = Path(os.environ.get("QMB_DATA_DIR", BASE_DIR / "instance"))
 UPLOAD_DIR = DATA_DIR / "uploads"
 DB_PATH    = DATA_DIR / "qmb.db"
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+ON_VERCEL    = bool(os.environ.get("VERCEL"))
+if ON_VERCEL and not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is missing. Connect a Neon database to this Vercel project.")
+if DATABASE_URL:
+    import psycopg
+    from psycopg.rows import dict_row
 
 ALLOWED_EXTS = {"png", "jpg", "jpeg", "gif", "webp"}
 IST = timezone(timedelta(hours=5, minutes=30))  # quiz times are entered in IST
@@ -48,7 +59,7 @@ DEFAULT_SETTINGS = {
     "page_title":        "Quizmaniac BEings — IIEST Shibpur",
     "brand_name":        "Quizmaniac BEings",
     "brand_sub":         "IIEST Shibpur · Est. 2008",
-    "logo":              "/static/Qmb%20logo%20(better%20and%20in%20white)%20(1).png",
+    "logo":              "/static/qmb_logo_white.png",
     "college_logo":      "/static/iiest_logo.png",
     "announcement":      "",
     "facts_of_week":     json.dumps([
@@ -111,7 +122,7 @@ app.config.update(
     MAX_CONTENT_LENGTH=32 * 1024 * 1024,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=os.environ.get("QMB_HTTPS") == "1",
+    SESSION_COOKIE_SECURE=ON_VERCEL or os.environ.get("QMB_HTTPS") == "1",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
     TEMPLATES_AUTO_RELOAD=True,  # keep the page in step with app.js without a restart
 )
@@ -119,8 +130,53 @@ app.config.update(
 
 # ── Storage ───────────────────────────────────────────────────────────────────
 
+class PgConnection:
+    """Makes a Postgres connection behave like the sqlite3 one used here."""
+
+    def __init__(self, keep_open=False):
+        # Neon's pooler does not keep prepared statements between transactions.
+        self.con = psycopg.connect(DATABASE_URL, row_factory=dict_row,
+                                   prepare_threshold=None, connect_timeout=15)
+        self.keep_open = keep_open
+
+    def execute(self, sql, params=()):
+        return self.con.execute(sql.replace("?", "%s"), params)
+
+    def executemany(self, sql, rows):
+        with self.con.cursor() as cur:
+            cur.executemany(sql.replace("?", "%s"), rows)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, *_):
+        if exc_type:
+            self.con.rollback()
+        else:
+            self.con.commit()
+
+    def close(self):
+        if self.keep_open:
+            self.con.rollback()  # end any read transaction; committed work is safe
+        else:
+            self.con.close()
+
+
+@app.teardown_appcontext
+def close_pg(_exc):
+    con = g.pop("pg", None)
+    if con:
+        con.con.close()
+
+
 def db():
     """Open a connection. Use as `with closing(db()) as con, con:` to commit."""
+    if DATABASE_URL:
+        if not has_request_context():
+            return PgConnection()
+        if "pg" not in g:  # connecting is slow, so share one per request
+            g.pg = PgConnection(keep_open=True)
+        return g.pg
     con = sqlite3.connect(DB_PATH, timeout=10)
     con.row_factory = sqlite3.Row
     return con
@@ -132,22 +188,32 @@ def get_meta(con, key, default=None):
 
 
 def set_meta(con, key, value):
-    con.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (key, value))
+    con.execute("INSERT INTO settings (key, value) VALUES (?, ?) "
+                "ON CONFLICT (key) DO UPDATE SET value = excluded.value", (key, value))
 
 
 def init_storage():
     """Create the database if needed and import the YAML files once."""
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    if DATABASE_URL:
+        id_type = "INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY"
+    else:
+        id_type = "INTEGER PRIMARY KEY AUTOINCREMENT"
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     with closing(db()) as con, con:
+        if DATABASE_URL:
+            # Only one server instance at a time may create and seed.
+            con.execute("SELECT pg_advisory_xact_lock(20080409)")
+            con.execute("CREATE TABLE IF NOT EXISTS uploads (name TEXT PRIMARY KEY, data BYTEA NOT NULL)")
         con.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         con.execute(
             "CREATE TABLE IF NOT EXISTS items ("
-            "id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, pos INTEGER NOT NULL, "
+            f"id {id_type}, kind TEXT NOT NULL, pos INTEGER NOT NULL, "
             "visible INTEGER NOT NULL DEFAULT 1, data TEXT NOT NULL)"
         )
-        # Take the write lock so two server workers cannot both seed.
-        con.commit()
-        con.execute("BEGIN IMMEDIATE")
+        if not DATABASE_URL:
+            # Take the write lock so two server workers cannot both seed.
+            con.commit()
+            con.execute("BEGIN IMMEDIATE")
         if get_meta(con, "_seeded") is None:
             for kind, filename in SEED_FILES.items():
                 path = SEED_DIR / filename
@@ -183,12 +249,12 @@ def seed_row(kind, row):
 def insert_item(con, kind, data, visible=1, pos=None):
     if pos is None:
         pos = con.execute(
-            "SELECT COALESCE(MAX(pos), -1) + 1 FROM items WHERE kind = ?", (kind,)
-        ).fetchone()[0]
+            "SELECT COALESCE(MAX(pos), -1) + 1 AS pos FROM items WHERE kind = ?", (kind,)
+        ).fetchone()["pos"]
     return con.execute(
-        "INSERT INTO items (kind, pos, visible, data) VALUES (?, ?, ?, ?)",
+        "INSERT INTO items (kind, pos, visible, data) VALUES (?, ?, ?, ?) RETURNING id",
         (kind, pos, visible, json.dumps(data)),
-    ).lastrowid
+    ).fetchone()["id"]
 
 
 def get_item(con, kind, item_id):
@@ -214,7 +280,11 @@ def save_file(f):
     if ext not in ALLOWED_EXTS:
         abort(400, f"'{f.filename}' is not supported. Use PNG, JPG, GIF or WEBP.")
     name = f"{uuid.uuid4().hex}.{ext}"
-    f.save(UPLOAD_DIR / name)
+    if DATABASE_URL:
+        with closing(db()) as con, con:
+            con.execute("INSERT INTO uploads (name, data) VALUES (?, ?)", (name, f.read()))
+    else:
+        f.save(UPLOAD_DIR / name)
     return f"/uploads/{name}"
 
 
@@ -227,9 +297,14 @@ def single_image(field, current):
 
 
 def delete_uploads(urls):
-    for url in urls:
-        if url and url.startswith("/uploads/"):
-            (UPLOAD_DIR / Path(url).name).unlink(missing_ok=True)
+    names = [Path(url).name for url in urls if url and url.startswith("/uploads/")]
+    if DATABASE_URL:
+        if names:
+            with closing(db()) as con, con:
+                con.executemany("DELETE FROM uploads WHERE name = ?", [(n,) for n in names])
+    else:
+        for name in names:
+            (UPLOAD_DIR / name).unlink(missing_ok=True)
 
 
 def item_images(data):
@@ -332,8 +407,20 @@ def present(row, admin):
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
 
-failed_logins = {}  # address -> times of recent failures (per server process)
 MAX_FAILURES, FAILURE_WINDOW = 10, 300
+
+
+def recent_failures(con):
+    """Recent failed logins as {address: [times]}, shared by all server instances."""
+    cutoff = time.time() - FAILURE_WINDOW
+    saved = json.loads(get_meta(con, "_failed_logins", "{}"))
+    recent = {a: [t for t in times if t > cutoff] for a, times in saved.items()}
+    return {a: times for a, times in recent.items() if times}
+
+
+def client_address():
+    # Vercel sets X-Real-IP itself, so visitors cannot fake it there.
+    return (ON_VERCEL and request.headers.get("X-Real-IP")) or request.remote_addr
 
 
 def is_admin():
@@ -368,6 +455,9 @@ def security_headers(resp):
     resp.headers["X-Frame-Options"] = "SAMEORIGIN"
     if request.path.startswith("/api/") or request.path == "/":
         resp.headers["Cache-Control"] = "no-store"
+    elif request.path.startswith("/static/") and resp.status_code == 200:
+        # Vercel's CDN may keep these until the next deployment.
+        resp.headers["Cache-Control"] = "public, max-age=0, s-maxage=86400"
     return resp
 
 
@@ -381,9 +471,10 @@ def json_errors(err):
 
 @app.route("/api/login", methods=["POST"])
 def login():
-    now, addr = time.time(), request.remote_addr
-    recent = [t for t in failed_logins.get(addr, []) if now - t < FAILURE_WINDOW]
-    if len(recent) >= MAX_FAILURES:
+    addr = client_address()
+    with closing(db()) as con:
+        failures = recent_failures(con)
+    if len(failures.get(addr, [])) >= MAX_FAILURES:
         abort(429, "Too many attempts. Wait 5 minutes.")
     body = request.get_json(silent=True)
     body = body if isinstance(body, dict) else {}
@@ -393,9 +484,11 @@ def login():
         abort(503, "No admin password set yet. On the server run: flask --app app set-password")
     password_ok = check_password_hash(stored, str(body.get("password", "")))
     if not (password_ok and str(body.get("username", "")) == user):
-        failed_logins[addr] = recent + [now]
+        with closing(db()) as con, con:
+            failures = recent_failures(con)
+            failures.setdefault(addr, []).append(time.time())
+            set_meta(con, "_failed_logins", json.dumps(failures))
         abort(401, "Invalid credentials. Please try again.")
-    failed_logins.pop(addr, None)
     session.clear()
     session.permanent = True
     session["admin"] = stored[-24:]
@@ -443,6 +536,28 @@ def set_password_command(user, password):
     click.echo("Admin login saved.")
 
 
+@app.cli.command("push-local")
+def push_local_command():
+    """Copy the site in instance/ (content, images, admin login) to DATABASE_URL."""
+    if not DATABASE_URL:
+        raise click.ClickException("Set DATABASE_URL first")
+    click.confirm("This replaces everything in the online database. Continue?", abort=True)
+    with closing(sqlite3.connect(DB_PATH)) as local, closing(db()) as con, con:
+        con.execute("DELETE FROM items")
+        con.execute("DELETE FROM uploads")
+        con.execute("DELETE FROM settings WHERE key <> '_secret_key'")
+        for key, value in local.execute("SELECT key, value FROM settings"):
+            if key not in ("_secret_key", "_failed_logins"):
+                set_meta(con, key, value)
+        rows = local.execute("SELECT kind, data, visible, pos FROM items ORDER BY kind, pos, id").fetchall()
+        for kind, data, visible, pos in rows:
+            insert_item(con, kind, json.loads(data), visible, pos)
+        files = [f for f in UPLOAD_DIR.glob("*") if f.is_file()]
+        for f in files:
+            con.execute("INSERT INTO uploads (name, data) VALUES (?, ?)", (f.name, f.read_bytes()))
+    click.echo(f"Copied {len(rows)} entries and {len(files)} images.")
+
+
 # ── Pages ─────────────────────────────────────────────────────────────────────
 
 @app.template_filter("rich")
@@ -455,13 +570,24 @@ def rich(value):
 def index():
     settings = load_settings()
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", settings["about_text"]) if p.strip()]
-    version = int((BASE_DIR / "static" / "app.js").stat().st_mtime)
+    version = hashlib.sha256((BASE_DIR / "static" / "app.js").read_bytes()).hexdigest()[:12]
     return render_template("index.html", s=settings, about=paragraphs, version=version)
 
 
 @app.route("/uploads/<path:filename>")
 def uploaded_file(filename):
-    return send_from_directory(UPLOAD_DIR, filename)
+    if DATABASE_URL:
+        with closing(db()) as con:
+            row = con.execute("SELECT data FROM uploads WHERE name = ?", (filename,)).fetchone()
+        if row is None:
+            abort(404)
+        ext = filename.rsplit(".", 1)[-1]
+        resp = Response(row["data"], mimetype=f"image/{'jpeg' if ext == 'jpg' else ext}")
+    else:
+        resp = send_from_directory(UPLOAD_DIR, filename)
+    # Names are random and never reused, so browsers and the CDN can keep images.
+    resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return resp
 
 
 # ── API: site settings ────────────────────────────────────────────────────────

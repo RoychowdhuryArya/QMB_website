@@ -318,6 +318,45 @@ function startEdit(kind, id) {
   $('editDialog').showModal();
 }
 
+// Shrink photos before upload: Vercel rejects requests over 4.5 MB.
+const MAX_UPLOAD = 4 * 1024 * 1024;
+
+async function shrinkImage(file) {
+  if (file.type === 'image/gif' || file.size < 300 * 1024) return file;
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    return file; // not readable here; the server reports unsupported types
+  }
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const encode = type => new Promise(done => canvas.toBlob(done, type, 0.85));
+  let blob = await encode('image/webp');
+  // Browsers without WebP encoding return PNG; use JPEG unless transparency may matter.
+  if (blob.type !== 'image/webp' && file.type !== 'image/png') blob = await encode('image/jpeg');
+  if (blob.size >= file.size && /^image\/(png|jpeg|webp)$/.test(file.type)) return file;
+  return new File([blob], 'photo.' + blob.type.split('/')[1], { type: blob.type });
+}
+
+async function shrinkUploads(fd) {
+  let total = 0;
+  for (const name of new Set(fd.keys())) {
+    const values = fd.getAll(name);
+    if (!values.some(v => v instanceof File && v.size)) continue;
+    fd.delete(name);
+    for (const value of values) {
+      const file = await shrinkImage(value);
+      total += file.size;
+      fd.append(name, file);
+    }
+  }
+  if (total > MAX_UPLOAD) throw new Error('These images are too large together. Add fewer at a time.');
+}
+
 async function saveItem(e, kind) {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -326,6 +365,7 @@ async function saveItem(e, kind) {
   const button = e.target.querySelector('.btn-add');
   button.disabled = true;
   try {
+    await shrinkUploads(fd);
     await api(id ? 'PUT' : 'POST', `/api/${kind}${id ? '/' + id : ''}`, fd);
     $('editDialog').close();
     await load(kind);
@@ -433,6 +473,7 @@ async function saveSettings(e) {
   }));
   fd.set('facts_of_week', JSON.stringify({ facts }));
   try {
+    await shrinkUploads(fd);
     await api('POST', '/api/settings', fd);
     location.reload(); // page text is rendered by the server
   } catch (err) {

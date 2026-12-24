@@ -37,6 +37,7 @@ Everything lives in `instance/`: `qmb.db` (SQLite) and `uploads/` (images). This
 
 | Variable         | Default     | Description                                               |
 |------------------|-------------|-----------------------------------------------------------|
+| `DATABASE_URL`   | none        | Postgres address. When set, it replaces `instance/`       |
 | `QMB_DATA_DIR`   | `instance/` | Folder for the database and uploads                       |
 | `QMB_HTTPS`      | off         | Set to `1` when hosted on HTTPS (secure login cookie)     |
 | `QMB_ADMIN_USER` | `qmb_admin` | First-run username, used only with `QMB_ADMIN_PASS`       |
@@ -44,6 +45,22 @@ Everything lives in `instance/`: `qmb.db` (SQLite) and `uploads/` (images). This
 | `QMB_SECRET`     | generated   | Session signing key                                       |
 | `HOST` / `PORT`  | `127.0.0.1` / `5000` | Address used by `python app.py`                  |
 | `QMB_DEBUG`      | off         | `1` turns on Flask debug mode. Never use it on a public server |
+
+## Hosting on Vercel (free Hobby plan)
+
+Vercel has no permanent disk, so the online site keeps content **and images** in a Neon Postgres database (free plan). The app uses it whenever `DATABASE_URL` is set. `vercel.json` runs the site in Singapore (`sin1`); create the database in Singapore too, or every page gets slower.
+
+```bash
+npx vercel login
+npx vercel link
+npx vercel integration add neon --meta region=sin1   # choose the Free plan
+npx vercel env pull .env.local                       # gives you DATABASE_URL
+npx vercel --prod
+```
+
+With `DATABASE_URL` set in your terminal, `flask --app app push-local` copies your local content, images and admin login online (it **replaces** what is there), and `flask --app app set-password` resets the online password.
+
+Large photos are shrunk in the browser, because Vercel rejects uploads over 4.5 MB. The Hobby plan is for non-commercial use only.
 
 ## Hosting on PythonAnywhere (free)
 

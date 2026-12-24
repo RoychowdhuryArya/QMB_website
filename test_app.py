@@ -1,8 +1,10 @@
-"""Run with: python -m unittest"""
+"""Run with: python -m unittest
+Set DATABASE_URL to an empty throwaway Postgres to test that path as well."""
 import io
 import os
 import tempfile
 import unittest
+from contextlib import closing
 from unittest import mock
 
 os.environ["QMB_DATA_DIR"] = tempfile.mkdtemp()
@@ -15,7 +17,8 @@ FORM = "https://docs.google.com/forms/d/e/abc123/viewform?usp=sharing"
 
 class SiteTest(unittest.TestCase):
     def setUp(self):
-        qmb.failed_logins.clear()
+        with closing(qmb.db()) as con, con:
+            qmb.set_meta(con, "_failed_logins", "{}")
         self.guest = qmb.app.test_client()
         self.admin = qmb.app.test_client()
         r = self.admin.post("/api/login", json={"username": "tester", "password": "local-test-only"})
