@@ -1,71 +1,67 @@
-# Quizmaniac BEings — Flask Backend
+# Quizmaniac BEings — Website
 
-## Project Structure
+Flask site for the IIEST Shibpur quiz club. Admins edit everything from the browser; quizzes run on Google Forms.
 
-```
-qmb/
-├── app.py                    # Flask application & REST API
-├── requirements.txt
-├── data/
-│   ├── upcoming_quizzes.yaml # Persistent quiz data
-│   ├── past_events.yaml      # Persistent events data
-│   └── team.yaml             # Persistent team data
-├── static/
-│   ├── qmb_logo.png
-│   ├── iiest_logo.png
-│   └── uploads/              # Admin-uploaded images go here
-└── templates/
-    └── index.html            # Single-page app (calls the REST API)
-```
-
-## Setup
+## Run it
 
 ```bash
-# Install dependencies
 pip install -r requirements.txt
-
-# Run the server
-python app.py
-# → http://localhost:5000
+flask --app app set-password     # choose the admin username and password (once)
+python app.py                    # http://localhost:5000
 ```
 
-## Environment Variables (optional)
+Forgot the password? Run `set-password` again. Run the tests with `python -m unittest`.
 
-| Variable         | Default            | Description              |
-|------------------|--------------------|--------------------------|
-| `QMB_ADMIN_USER` | `qmb_admin`        | Admin username           |
-| `QMB_ADMIN_PASS` | `quizmaniac2024`   | Admin password           |
-| `QMB_SECRET`     | dev secret         | Flask session secret key |
-| `PORT`           | `5000`             | Server port              |
+## Running a quiz with Google Forms
 
-**For production**, always set `QMB_SECRET` to a long random string and change the admin credentials:
+1. Make the quiz in Google Forms and publish it. Copy the **responder** link (ends in `/viewform`). Do not use the `/edit` link.
+2. On the site, log in as admin and open **Upcoming**. Add or edit a quiz and paste the link into **Google Form for the quiz**.
+3. Either press **Go Live** / **Close** by hand, or set the live and close times (IST). **Use Schedule** returns to the set times after a manual override.
 
-```bash
-export QMB_SECRET="your-random-secret-here"
-export QMB_ADMIN_USER="your_username"
-export QMB_ADMIN_PASS="your_secure_password"
-python app.py
-```
+While a quiz is live, a "Live now" box appears on the home page and visitors play inside the site. The site does not send the form link to visitors before the quiz is live.
 
-## REST API
+- Closing a quiz here hides it on the site only. Anyone who already has the form open can still submit, so also stop accepting responses in Google Forms.
+- Forms that require Google sign-in or file uploads may not work inside the site. Players can use the **Open in Google Forms** button.
+- `forms.gle` links are expanded automatically. If the server cannot reach `forms.gle`, the quiz opens in a new tab instead.
 
-| Method | Endpoint              | Auth   | Description               |
-|--------|-----------------------|--------|---------------------------|
-| POST   | `/api/login`          | —      | Login with JSON `{username, password}` |
-| POST   | `/api/logout`         | —      | Clear session             |
-| GET    | `/api/me`             | —      | Check auth status         |
-| GET    | `/api/upcoming`       | —      | List upcoming quizzes     |
-| POST   | `/api/upcoming`       | Admin  | Add quiz (multipart form) |
-| DELETE | `/api/upcoming/<idx>` | Admin  | Remove quiz by index      |
-| GET    | `/api/past`           | —      | List past events          |
-| POST   | `/api/past`           | Admin  | Add event (multipart)     |
-| DELETE | `/api/past/<idx>`     | Admin  | Remove event by index     |
-| GET    | `/api/team`           | —      | List team members         |
-| POST   | `/api/team`           | Admin  | Add member (multipart)    |
-| DELETE | `/api/team/<idx>`     | Admin  | Remove member by index    |
+## What admins can edit
 
-## Admin Login (default credentials)
+- **Upcoming / Past Events / Team:** after login, every card has its own buttons to edit (text, names, photos), hide, reorder and remove. **+ Add** is at the top of each page.
+- **Site Settings:** logos, club name, announcement, home and about text, page and menu names, whole pages on/off, footer, contact details, admin password.
 
-- **Username:** `qmb_admin`
-- **Password:** `quizmaniac2024`
+## Where data is stored
 
+Everything lives in `instance/`: `qmb.db` (SQLite) and `uploads/` (images). This folder is not in Git, so **back it up by copying it**. The YAML files in `data/` only fill the database on the very first run; editing them later has no effect.
+
+## Environment variables (all optional)
+
+| Variable         | Default     | Description                                               |
+|------------------|-------------|-----------------------------------------------------------|
+| `QMB_DATA_DIR`   | `instance/` | Folder for the database and uploads                       |
+| `QMB_HTTPS`      | off         | Set to `1` when hosted on HTTPS (secure login cookie)     |
+| `QMB_ADMIN_USER` | `qmb_admin` | First-run username, used only with `QMB_ADMIN_PASS`       |
+| `QMB_ADMIN_PASS` | none        | First-run password, for hosts with no terminal            |
+| `QMB_SECRET`     | generated   | Session signing key                                       |
+| `HOST` / `PORT`  | `127.0.0.1` / `5000` | Address used by `python app.py`                  |
+| `QMB_DEBUG`      | off         | `1` turns on Flask debug mode. Never use it on a public server |
+
+## Hosting on PythonAnywhere (free)
+
+1. Create a free account, open a Bash console and run:
+   ```bash
+   git clone https://github.com/RoychowdhuryArya/QMB_website.git
+   cd QMB_website
+   pip install --user -r requirements.txt
+   flask --app app set-password
+   ```
+2. **Web** tab: add a new web app, choose *Manual configuration* and the same Python version as the console.
+3. Replace the WSGI file with (use your own username):
+   ```python
+   import os, sys
+   os.environ["QMB_HTTPS"] = "1"
+   sys.path.insert(0, "/home/YOUR_USERNAME/QMB_website")
+   from app import app as application
+   ```
+4. Press **Reload**. Free web apps expire after a month unless you log in and extend them.
+
+Free accounts can only reach allowlisted sites and `forms.gle` is not one, so paste the long `docs.google.com/.../viewform` link there.

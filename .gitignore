@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+# Live site data: database, uploaded images, session key
+instance/

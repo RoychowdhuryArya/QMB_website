@@ -3,107 +3,156 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quizmaniac BEings — IIEST Shibpur</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>{{ s.page_title }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --black: #000000; --deep: #0a0a0a; --surface: #111111; --card: #181818;
-    --border: #2a2a2a; --white: #ffffff; --silver: #a0a0a0; --muted: #666666;
-    --accent: #e8e8e8;
-    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --black: #0e0d13; --deep: #111017; --surface: #17151f; --card: #1c1926;
+    --border: #353041; --white: #f6f3fa; --silver: #c4becf; --muted: #a39baf;
+    --accent: #c7b6ff; --accent-ink: #1b122d; --accent-line: #66558a;
+    --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     --font-body: 'Inter', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --site-width: 1200px;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
   }
   html { scroll-behavior: smooth; }
   body { background: var(--black); color: var(--white); font-family: var(--font-body); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
 
   /* HEADER */
-  header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(0,0,0,0.93); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
-  .header-inner { max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 1.5rem; }
-  .header-left { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
-  .logo-qmb { width: 50px; height: 50px; object-fit: contain; filter: none; background: #000; padding: 6px; border-radius: 4px; display: block; }
-  .logo-iiest { width: 48px; height: 48px; object-fit: contain; }
-  .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-  .brand-name { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; letter-spacing: 0.02em; }
-  .brand-sub { font-size: 0.68rem; color: var(--silver); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 300; }
-  nav { display: flex; align-items: center; gap: 0.25rem; }
-  nav button { background: none; border: none; color: var(--silver); font-family: var(--font-body); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.5rem 0.9rem; cursor: pointer; transition: color 0.2s, background 0.2s; border-radius: 4px; }
-  nav button:hover, nav button.active { color: var(--white); background: rgba(255,255,255,0.06); }
-  .btn-admin { background: none !important; border: 1px solid var(--border) !important; color: var(--muted) !important; font-size: 0.72rem !important; padding: 0.4rem 0.9rem !important; border-radius: 3px !important; margin-left: 0.75rem; transition: all 0.2s !important; }
-  .btn-admin:hover, .btn-admin.active-admin { border-color: var(--silver) !important; color: var(--white) !important; background: none !important; }
+  header { position: sticky; top: 0; z-index: 100; background: rgba(14,13,19,0.94); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+  .header-inner { max-width: var(--site-width); margin: 0 auto; padding: 0.75rem var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; min-height: 76px; gap: 1.25rem; }
+  .header-left { display: flex; align-items: center; min-width: 0; gap: 0.75rem; }
+  .logo-qmb { width: 46px; height: 46px; flex: none; object-fit: contain; padding: 5px; border: 1px solid var(--border); background: #000; border-radius: 10px; }
+  .logo-iiest { width: 40px; height: 40px; object-fit: contain; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; overflow-wrap: anywhere; }
+  .brand-name { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; letter-spacing: 0.025em; }
+  .brand-sub { font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  nav { display: flex; align-items: center; gap: 0.3rem; max-width: 64vw; overflow-x: auto; padding: 4px; }
+  nav button { background: none; border: 1px solid transparent; color: var(--silver); font: 600 0.78rem var(--font-body); min-height: 2.5rem; padding: 0.5rem 0.8rem; cursor: pointer; transition: color 0.2s, background 0.2s, border-color 0.2s; border-radius: 7px; white-space: nowrap; }
+  nav button:hover { color: var(--white); background: var(--surface); }
+  nav button.active { color: var(--accent); background: var(--card); border-color: var(--border); }
+  nav .btn-admin { border-color: var(--border); color: var(--muted); font-size: 0.72rem; margin-left: 0.35rem; }
+  nav .btn-admin:hover, nav .btn-admin.active-admin { border-color: var(--accent-line); color: var(--accent); }
 
   /* ADMIN BANNER */
-  .admin-banner { background: #141414; border-bottom: 1px solid #2a2a2a; padding: 0.55rem 2rem; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; justify-content: space-between; }
+  .admin-banner { position: fixed; bottom: 0; left: 0; right: 0; z-index: 90; background: #141414; border-top: 1px solid #2a2a2a; padding: 0.55rem 2rem; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; justify-content: space-between; }
   .admin-banner.hidden { display: none; }
 
   /* PAGES */
-  .page { display: none; padding-top: 72px; min-height: 100vh; }
+  .page { display: none; min-height: calc(100vh - 76px); }
   .page.active { display: block; }
+  #page-home { min-height: 0; }
 
   /* HERO */
-  .hero { position: relative; min-height: calc(100vh - 72px); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4rem 2rem; }
-  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 15% 50%, rgba(255,255,255,0.025) 0%, transparent 60%), radial-gradient(ellipse 40% 50% at 85% 30%, rgba(255,255,255,0.015) 0%, transparent 60%); pointer-events: none; }
-  .hero-watermark { position: absolute; right: -5%; top: 50%; transform: translateY(-50%); width: 55%; max-width: 600px; opacity: 0.03; filter: none; pointer-events: none; user-select: none; }
-  .hero-content { position: relative; max-width: 780px; z-index: 1; }
-  .hero-eyebrow { font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--silver); margin-bottom: 1.5rem; font-weight: 400; }
-  .hero-title { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 5.5rem); font-weight: 300; line-height: 1.05; margin-bottom: 2rem; }
-  .hero-title em { font-style: italic; color: var(--accent); }
-  .hero-divider { width: 60px; height: 1px; background: var(--border); margin-bottom: 2rem; }
-  .hero-date { font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--border); }
+  .hero-bg { position: absolute; z-index: -2; inset: 0; background: radial-gradient(ellipse at 81% 12%, #221a37 0%, transparent 54%), linear-gradient(155deg, #17131f, var(--black) 68%); pointer-events: none; }
+  .hero-watermark { position: absolute; z-index: -1; top: 6%; left: -10rem; width: 37rem; max-width: 90%; opacity: 0.045; pointer-events: none; user-select: none; }
+  .hero-inner { max-width: var(--site-width); margin: 0 auto; padding: clamp(3rem, 7vw, 6rem) var(--gutter); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 5.5rem); }
+  .hero-content { min-width: 0; container-type: inline-size; overflow-wrap: anywhere; }
+  .hero-eyebrow, .hero-date, .section-label, .page-subtitle { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+  .hero-eyebrow { color: var(--accent); margin-bottom: 1.15rem; }
+  .hero-title { max-width: 100%; font: 700 clamp(2.65rem, 15.6cqi, 6.5rem)/0.9 var(--font-display); text-transform: uppercase; letter-spacing: -0.025em; margin-bottom: 1.5rem; }
+  .hero-title em { display: inline-block; padding-right: 0.1em; font-weight: 600; color: var(--accent); }
+  .hero-divider { width: 2.75rem; height: 2px; background: var(--accent-line); margin-bottom: 0.85rem; }
+  .hero-date { color: var(--silver); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.65rem; }
+  .hero-link { display: inline-flex; min-height: 2.85rem; align-items: center; gap: 0.85rem; border: 1px solid var(--accent); border-radius: 8px; padding: 0.65rem 1rem; background: var(--accent); color: var(--accent-ink); font: 700 0.82rem var(--font-body); cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+  .hero-link:hover { background: var(--white); border-color: var(--white); }
+
+  /* FACTS OF THE WEEK */
+  .facts-slot { min-width: 0; }
+  .facts-panel { --facts-pad: clamp(1.15rem, 3vw, 2rem); position: relative; isolation: isolate; overflow: hidden; padding: var(--facts-pad); border: 1px solid var(--accent-line); border-radius: 18px; background: linear-gradient(145deg, #241d34, #17131f 78%); box-shadow: 0 20px 65px rgba(0,0,0,0.3); }
+  .facts-panel::before { content: '✦'; position: absolute; z-index: -1; top: -1.4rem; right: 1rem; color: #c7b6ff16; font: 9rem/1 var(--font-display); transform: rotate(15deg); pointer-events: none; }
+  .facts-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .facts-kicker { color: var(--accent); font: 600 0.68rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; }
+  .facts-title { margin-top: 0.2rem; font: 600 clamp(1.8rem, 4vw, 2.45rem)/1 var(--font-display); }
+  .facts-intro { max-width: 18ch; color: var(--silver); font-size: 0.76rem; line-height: 1.45; text-align: right; }
+  .facts-carousel { position: relative; outline: none; }
+  .facts-carousel:focus-visible { border-radius: 12px; box-shadow: 0 0 0 3px #c7b6ff55; }
+  .facts-viewport { min-height: 250px; }
+  .fact-slide { display: none; min-height: 250px; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 1rem; padding: clamp(1.35rem, 4vw, 2.25rem); border: 1px solid #ffffff18; border-radius: 12px; background: linear-gradient(135deg, #111017d9, #30264a); animation: fact-in 0.35s ease both; }
+  .fact-slide.active { display: grid; }
+  @keyframes fact-in { from { opacity: 0; transform: translateX(0.6rem); } to { opacity: 1; transform: translateX(0); } }
+  .fact-slide-mark { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .fact-slide-copy { align-self: center; max-width: 72ch; }
+  .fact-number { color: var(--accent); font: 500 0.68rem var(--font-mono); letter-spacing: 0.1em; }
+  .fact-icon { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border: 1px solid var(--accent-line); border-radius: 50%; color: var(--accent); font-size: 1.05rem; }
+  .fact-card-title { font: 600 clamp(1.7rem, 3vw, 2.35rem)/1.08 var(--font-display); text-wrap: balance; }
+  .fact-card-text { max-width: 68ch; margin-top: 0.9rem; color: var(--silver); font-size: clamp(0.92rem, 1.5vw, 1.05rem); line-height: 1.75; }
+  .fact-slide .fact-source { align-self: end; }
+  .fact-source { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent); font: 500 0.68rem var(--font-mono); text-decoration: none; }
+  .fact-source:hover { color: var(--white); text-decoration: underline; }
+  .facts-controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.85rem; }
+  .fact-nav { display: inline-flex; min-height: 2.45rem; align-items: center; gap: 0.5rem; border: 1px solid #ffffff22; border-radius: 7px; padding: 0.45rem 0.7rem; background: #0e0d13d9; color: var(--white); font: 600 0.68rem var(--font-body); cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+  .fact-nav:hover, .fact-nav:focus-visible { border-color: var(--accent); background: #251c38f2; color: var(--accent); }
+  .facts-dots { display: flex; align-items: center; gap: 0.55rem; }
+  .fact-dot { width: 0.55rem; height: 0.55rem; padding: 0; border: 1px solid var(--accent-line); border-radius: 50%; background: transparent; cursor: pointer; transition: background 0.2s, transform 0.2s, border-color 0.2s; }
+  .fact-dot:hover, .fact-dot:focus-visible { border-color: var(--accent); }
+  .fact-dot.active { border-color: var(--accent); background: var(--accent); transform: scale(1.3); }
+  .facts-hint { margin-top: 0.75rem; color: var(--muted); font: 500 0.66rem var(--font-mono); letter-spacing: 0.06em; text-align: center; text-transform: uppercase; }
 
   /* ABOUT */
-  .about-section { max-width: 820px; margin: 0 auto; padding: 5rem 2rem 6rem; }
-  .section-label { font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 3rem; display: flex; align-items: center; gap: 1rem; }
-  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-  .about-para { font-family: var(--font-display); font-size: 1.18rem; font-weight: 300; line-height: 1.85; color: #c8c8c8; margin-bottom: 2.2rem; }
+  .about-section { max-width: var(--site-width); margin: 0 auto; padding: clamp(2.75rem, 6vw, 5rem) var(--gutter); display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr); align-items: start; gap: 1.25rem 3rem; }
+  .section-label { color: var(--accent); display: flex; align-items: center; gap: 0.65rem; }
+  .section-label::before { content: ''; flex: 0 0 1.3rem; height: 1px; background: currentColor; }
+  .about-copy { max-width: 68ch; }
+  .about-para { font-size: 0.96rem; line-height: 1.9; color: var(--silver); overflow-wrap: anywhere; }
+  .about-para + .about-para { margin-top: 1.25rem; }
   .about-para strong { color: var(--white); font-weight: 600; }
 
   /* PAGE INNER */
-  .page-inner { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem 6rem; }
-  .page-title { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 300; margin-bottom: 0.5rem; }
-  .page-subtitle { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 3.5rem; }
+  .page-inner { max-width: var(--site-width); margin: 0 auto; padding: clamp(2.75rem, 6vw, 5rem) var(--gutter) 5rem; }
+  .page-heading { border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
+  .page-title { font: 700 clamp(2.8rem, 7vw, 5.2rem)/0.95 var(--font-display); margin-bottom: 0.6rem; overflow-wrap: anywhere; }
+  .page-subtitle { color: var(--muted); margin-bottom: 2rem; }
+  .page-heading .page-subtitle { margin-bottom: 0; }
 
   /* QUIZ CARDS */
-  .quiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
-  .quiz-card { background: var(--card); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; transition: border-color 0.25s, transform 0.25s; }
-  .quiz-card:hover { border-color: #444; transform: translateY(-2px); }
-  .quiz-poster-placeholder { width: 100%; aspect-ratio: 16/9; background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .quiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; }
+  .quiz-card, .event-card, .team-card { min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow-wrap: anywhere; transition: border-color 0.2s, box-shadow 0.2s; }
+  .quiz-card:hover, .event-card:hover, .team-card:hover, .quiz-card:focus-within, .event-card:focus-within, .team-card:focus-within { border-color: var(--accent-line); box-shadow: 0 12px 32px #0003; }
+  .quiz-card { display: flex; flex-direction: column; overflow: hidden; }
+  .quiz-poster-placeholder { width: 100%; aspect-ratio: 16/9; display: grid; place-content: center; justify-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); background: repeating-linear-gradient(135deg, transparent 0 15px, #c7b6ff0d 15px 16px), radial-gradient(ellipse at center, #2d2341, var(--surface)); color: var(--silver); font: 500 0.7rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+  .quiz-poster-placeholder::before { content: '?' / ''; display: grid; place-items: center; width: 2.6rem; aspect-ratio: 1; border: 1px solid var(--accent-line); border-radius: 8px; color: var(--accent); font: 600 1.4rem var(--font-mono); }
   .quiz-poster-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-bottom: 1px solid var(--border); display: block; }
-  .quiz-body { padding: 1.5rem; }
-  .quiz-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; margin-bottom: 0.6rem; }
-  .quiz-desc { font-size: 0.82rem; color: var(--silver); line-height: 1.65; margin-bottom: 1.25rem; }
-  .btn-register { display: inline-block; padding: 0.55rem 1.3rem; border: 1px solid var(--white); color: var(--white); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; background: none; transition: all 0.2s; cursor: pointer; font-family: var(--font-body); }
-  .btn-register:hover { background: var(--white); color: var(--black); }
+  .quiz-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 1.35rem; }
+  .quiz-title, .event-title { font: 600 1.85rem/1.1 var(--font-display); margin-bottom: 0.6rem; }
+  .quiz-desc, .event-desc { font-size: 0.86rem; color: var(--silver); line-height: 1.7; }
+  .quiz-desc { margin-bottom: 1.15rem; }
+  .quiz-card .quiz-actions { margin-top: auto; }
+  .quiz-card .card-admin { align-self: stretch; }
+  .btn-register { display: inline-flex; align-items: center; min-height: 2.55rem; padding: 0.55rem 1rem; border: 1px solid var(--accent-line); border-radius: 7px; color: var(--accent); font: 700 0.76rem var(--font-body); text-decoration: none; background: none; transition: background 0.2s, color 0.2s, border-color 0.2s; cursor: pointer; }
+  .btn-register:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
   /* PAST EVENTS */
-  .events-grid { display: grid; gap: 2rem; }
-  .event-card { background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 2rem; display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: start; transition: border-color 0.25s; }
-  .event-card:hover { border-color: #3a3a3a; }
-  .event-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; margin-bottom: 0.6rem; }
-  .event-desc { font-size: 0.83rem; color: var(--silver); line-height: 1.7; }
-  .event-photos { display: flex; flex-direction: column; gap: 0.5rem; }
-  .event-photo { width: 120px; height: 80px; object-fit: cover; border: 1px solid var(--border); display: block; }
-  .event-photo-placeholder { width: 120px; height: 80px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .events-grid { display: grid; gap: 1.25rem; }
+  .event-card { padding: clamp(1.1rem, 3vw, 1.85rem); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  .event-photos { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.65rem; }
+  .event-photos a { border-radius: 7px; }
+  .event-photo, .event-photo-placeholder { width: 110px; height: 74px; border: 1px solid var(--border); border-radius: 7px; }
+  .event-photo { object-fit: cover; display: block; }
+  .event-photo-placeholder { display: grid; place-items: center; color: var(--muted); background: var(--surface); font: 500 0.67rem var(--font-mono); text-transform: uppercase; }
 
   /* TEAM */
-  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
-  .team-card { background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 2rem 1.5rem 1.75rem; text-align: center; transition: border-color 0.25s, transform 0.2s; }
-  .team-card:hover { border-color: #3a3a3a; transform: translateY(-2px); }
-  .team-avatar-wrap { width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 1.2rem; overflow: hidden; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--silver); font-size: 1.6rem; font-family: var(--font-display); }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 1.25rem; }
+  .team-card { padding: 1.65rem 1rem 1.35rem; text-align: center; }
+  .team-avatar-wrap { width: 86px; height: 86px; border-radius: 50%; margin: 0 auto 1rem; overflow: hidden; background: radial-gradient(circle at 30% 20%, #40335b, var(--surface)); border: 1px solid var(--accent-line); display: grid; place-items: center; color: var(--accent); font: 600 2rem var(--font-display); }
   .team-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
-  .team-name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; margin-bottom: 0.35rem; }
-  .team-role { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+  .team-name { font: 600 1.45rem/1.15 var(--font-display); margin-bottom: 0.35rem; }
+  .team-role { font: 500 0.72rem/1.5 var(--font-mono); color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; }
 
   /* FOOTER */
-  footer { border-top: 1px solid var(--border); background: var(--deep); padding: 3rem 2rem; }
-  .footer-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; }
+  footer { border-top: 1px solid var(--border); background: var(--deep); padding: 2.75rem var(--gutter) 1.75rem; overflow-wrap: anywhere; }
+  .footer-inner { max-width: calc(var(--site-width) - 2 * var(--gutter)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); gap: 1.75rem; }
   .footer-logo { width: 36px; height: 36px; object-fit: contain; filter: none; opacity: 0.85; margin-right: 0.75rem; vertical-align: middle; }
-  .footer-name { font-family: var(--font-display); font-size: 1rem; font-weight: 600; vertical-align: middle; }
+  .footer-name { font-family: var(--font-display); font-size: 1.45rem; font-weight: 600; vertical-align: middle; }
   .footer-tagline { font-size: 0.72rem; color: var(--muted); line-height: 1.6; margin-top: 0.75rem; }
-  .footer-col h4 { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; font-weight: 500; }
+  .footer-col h4 { font: 500 0.72rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.65rem; }
   .footer-col p, .footer-col a { font-size: 0.8rem; color: var(--silver); line-height: 1.9; display: block; text-decoration: none; transition: color 0.2s; }
   .footer-col a:hover { color: var(--white); }
-  .footer-bottom { max-width: 1100px; margin: 2.5rem auto 0; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .footer-bottom { max-width: calc(var(--site-width) - 2 * var(--gutter)); margin: 2rem auto 0; padding-top: 1.2rem; border-top: 1px solid var(--border); font-size: 0.72rem; color: var(--muted); display: flex; gap: 1rem; justify-content: space-between; }
 
   /* MODAL */
   .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(6px); }
@@ -132,7 +181,6 @@
   .admin-form textarea { min-height: 80px; }
   .btn-add { background: none; color: var(--white); border: 1px solid var(--border); padding: 0.55rem 1.2rem; font-family: var(--font-body); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; justify-self: start; }
   .btn-add:hover { background: var(--white); color: var(--black); border-color: var(--white); }
-  .admin-list-item { display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; color: var(--silver); gap: 1rem; }
   .btn-remove { background: none; border: 1px solid #3a1a1a; color: #aa4444; padding: 0.25rem 0.6rem; font-size: 0.7rem; cursor: pointer; transition: all 0.2s; flex-shrink: 0; font-family: var(--font-body); }
   .btn-remove:hover { background: #3a1a1a; }
   .success-msg { color: #4a9a6a; font-size: 0.75rem; }
@@ -140,21 +188,83 @@
   .hidden { display: none !important; }
   .loading { color: var(--muted); font-size: 0.82rem; padding: 2rem 0; }
 
+  .quiz-desc, .event-desc { white-space: pre-line; }
+  .admin-form select { background: var(--card); border: 1px solid var(--border); color: var(--white); padding: 0.65rem 0.9rem; font-family: var(--font-body); font-size: 0.82rem; }
+  .admin-form input[type="datetime-local"] { color-scheme: dark; }
+  .admin-form input[type="checkbox"], .thumb input { width: auto; }
+  .admin-form label.field { display: grid; gap: 0.35rem; font-size: 0.72rem; color: var(--silver); letter-spacing: 0.06em; }
+  .admin-form label.check, .thumb label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--silver); }
+  .admin-form .hint { color: #8a8a8a; font-size: 0.72rem; letter-spacing: 0; }
+  .facts-admin-item { display: grid; gap: 0.75rem; margin: 0 0 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; }
+  .facts-admin-item legend { padding: 0 0.35rem; color: var(--accent); font: 600 0.72rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .form-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+  .admin-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-small { background: none; border: 1px solid var(--border); color: var(--silver); padding: 0.25rem 0.6rem; font-size: 0.7rem; cursor: pointer; font-family: var(--font-body); }
+  .btn-small:hover { color: var(--white); border-color: var(--silver); }
+  .btn-small.on { border-color: #4a9a6a; color: #6cc08d; }
+  .thumbs { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .thumb img { height: 60px; max-width: 140px; object-fit: contain; display: block; margin-bottom: 0.3rem; background: #000; border: 1px solid var(--border); }
+
+  .page-admin { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+  .card-admin { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed var(--border); display: grid; gap: 0.5rem; justify-items: start; }
+  .team-card .card-admin { justify-items: center; }
+  .team-card .admin-actions { justify-content: center; }
+  .btn-small:disabled { opacity: 0.35; cursor: default; }
+  .is-hidden > :not(:has(.card-admin)):not(.card-admin) { opacity: 0.4; }
+  .edit-dialog { margin: auto; color: var(--white); max-width: 560px; max-height: 88vh; overflow-y: auto; }
+  .edit-dialog::backdrop { background: rgba(0,0,0,0.8); }
+  .edit-dialog h2 { margin-bottom: 1.25rem; }
+  .edit-dialog .admin-form input { margin-bottom: 0; }
+  .edit-dialog .admin-form input[type="checkbox"] { width: auto; }
+
+  /* LIVE QUIZ */
+  .badge { display: inline-block; font: 500 0.69rem/1.4 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; padding: 0.25rem 0.55rem; border: 1px solid var(--border); border-radius: 5px; color: var(--silver); margin-bottom: 0.75rem; }
+  .badge.upcoming { border-color: var(--accent-line); color: var(--accent); }
+  .badge.live { border-color: #9f4b64; color: #ffa9bb; background: #39202e; }
+  .quiz-when { font-size: 0.76rem; color: var(--silver); margin-bottom: 0.8rem; }
+  .quiz-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .btn-play { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn-play:hover { background: var(--white); border-color: var(--white); }
+  .announcement { margin-top: 1.25rem; padding: 0.75rem 1rem; border-left: 2px solid var(--accent); background: var(--surface); color: var(--silver); white-space: pre-line; }
+  .live-row { margin-top: 1rem; padding: 0.75rem 0.85rem; border: 1px solid #9f4b64; border-radius: 9px; background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; }
+  .live-row .badge { margin: 0 0.75rem 0 0; }
+  .live-frame { width: 100%; height: 80vh; border: 1px solid var(--border); background: #fff; display: block; margin-top: 1.5rem; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  body.admin { padding-bottom: 48px; }
+
   /* RESPONSIVE */
-  @media (max-width: 768px) {
-    .header-inner { padding: 0 1rem; height: 60px; }
+  @media (max-width: 900px) {
+    .header-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 1rem; padding-block: 0.55rem 0.35rem; }
+    nav { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+    .logo-iiest { grid-column: 2; grid-row: 1; }
+  }
+  @media (max-width: 700px) {
+    nav { gap: 0.15rem; scrollbar-width: thin; scrollbar-color: var(--accent-line) transparent; }
+    nav button { font-size: 0.73rem; padding-inline: 0.53rem; }
+    nav .btn-admin { margin-left: 0.1rem; font-size: 0.68rem; }
+    .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .facts-viewport, .fact-slide { min-height: 245px; }
+    .fact-slide { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 0.8rem; }
+    .fact-slide-mark { flex-direction: row; align-items: center; }
+    .fact-slide .fact-source { grid-column: auto; }
+    .fact-nav span { display: none; }
+    .about-section { grid-template-columns: 1fr; }
     .footer-inner { grid-template-columns: 1fr; }
     .event-card { grid-template-columns: 1fr; }
+    .event-photos { justify-content: flex-start; }
     .footer-bottom { flex-direction: column; gap: 0.5rem; }
   }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
 </style>
 </head>
 <body>
 
 <!-- ADMIN BANNER -->
 <div class="admin-banner hidden" id="adminBanner">
-  <span>⚙ Admin Mode Active — changes persist to YAML files</span>
+  <span>⚙ Admin Mode Active</span>
   <button class="btn-ghost" style="font-size:0.7rem;padding:0.3rem 0.8rem;" onclick="doLogout()">Log Out</button>
 </div>
 
@@ -162,106 +272,116 @@
 <header>
   <div class="header-inner">
     <div class="header-left">
-      <img class="logo-qmb" src="/static/Qmb%20logo%20(better%20and%20in%20white)%20(1).png" alt="QMB Logo">
+      <img class="logo-qmb" src="{{ s.logo }}" alt="QMB Logo">
       <div class="brand-text">
-        <span class="brand-name">Quizmaniac BEings</span>
-        <span class="brand-sub">IIEST Shibpur · Est. 2008</span>
+        <span class="brand-name">{{ s.brand_name }}</span>
+        <span class="brand-sub">{{ s.brand_sub }}</span>
       </div>
     </div>
-    <nav>
-      <button class="active" onclick="showPage('home',this)">Home</button>
-      <button onclick="showPage('upcoming',this)">Upcoming</button>
-      <button onclick="showPage('past',this)">Past Events</button>
-      <button onclick="showPage('team',this)">Team</button>
+    <nav aria-label="Main navigation">
+      <button class="active" data-page="home" onclick="showPage('home')">Home</button>
+      {% for kind in ('upcoming', 'past', 'team') %}
+      <button data-page="{{ kind }}" onclick="showPage('{{ kind }}')" {% if s['show_' ~ kind] != '1' %}class="hidden" data-off{% endif %}>{{ s[kind ~ '_nav'] }}</button>
+      {% endfor %}
+      <button data-page="settings" id="settingsBtn" class="hidden" onclick="showPage('settings')">Site Settings</button>
       <button class="btn-admin" id="adminBtn" onclick="handleAdminBtn()">Admin Login</button>
     </nav>
-    <img class="logo-iiest" src="/static/iiest_logo.png" alt="IIEST Logo">
+    <img class="logo-iiest" src="{{ s.college_logo }}" alt="IIEST Logo">
   </div>
 </header>
 
 <!-- HOME -->
 <div class="page active" id="page-home">
   <div class="hero">
-    <div class="hero-bg"></div>
-    <img class="hero-watermark" src="/static/Qmb%20logo%20(better%20and%20in%20white)%20(1).png" alt="">
-    <div class="hero-content">
-      <p class="hero-eyebrow">The Oldest Cultural Society of IIEST Shibpur</p>
-      <h1 class="hero-title">Quizmaniac<br><em>BEings</em></h1>
-      <div class="hero-divider"></div>
-      <p class="hero-date">Founded 9th April, 2008</p>
+    <div class="hero-bg" aria-hidden="true"></div>
+    <img class="hero-watermark" src="{{ s.logo }}" alt="">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <p class="hero-eyebrow">{{ s.hero_eyebrow }}</p>
+        <h1 class="hero-title">{{ s.hero_title }}<br><em>{{ s.hero_title_italic }}</em></h1>
+        <div class="hero-divider" aria-hidden="true"></div>
+        <p class="hero-date">{{ s.hero_date }}</p>
+        {% if s.announcement and not s.announcement.startswith('QMB_FACTS:') %}<p class="announcement">{{ s.announcement|rich }}</p>{% endif %}
+        <div id="liveStrip"></div>
+        {% if s.show_upcoming == '1' %}
+        <div class="hero-actions">
+          <button type="button" class="hero-link" onclick="showPage('upcoming')">Explore quizzes <span aria-hidden="true">&rarr;</span></button>
+        </div>
+        {% endif %}
+      </div>
+      <div class="facts-slot" data-facts-slot data-facts-setting="{{ s.facts_of_week|e }}"></div>
     </div>
   </div>
+  {% if s.show_about == '1' %}
   <div class="about-section">
-    <div class="section-label">Our Story</div>
-    <p class="about-para">Founded way back on <strong>9th April, 2008</strong>, <strong>Quizmaniac BEings</strong> is the oldest and most prestigious club of <strong>IIEST Shibpur</strong>. Under the mentorship of <strong>Dr. Indranath Sinha</strong>, the club has come a long way from its humble beginnings in N235, to having already organized the first of its kind and the largest quiz of Kolkata. From Tata Crucible winner Santanu Dey (Class of '89) to Spring Fest winner Shanto Ganguly (Class of '14) to Biz Quiz Runners Up Souvik Maity, Debneel Bagchi, Deepan Das and Shreya Sharma at Kshitij, 2015, Quizmaniac BEings has established itself over the years as a force to be reckoned with in the Calcutta Quizzing Circuit.</p>
-    <p class="about-para">Quizmaniac BEings proudly organized the biggest and the first National Open Quiz Festival by a college in India in 2015 — <strong>Gyandhara</strong>, with the help and support of the Global Alumni Association of Bengal Engineering and Science University (GAABESU), marked by the SWAG quotient of the then "Prez" — Swarnava Majumdar (Class of '15), which witnessed high profile quizzers and quizmasters of national repute like Major Chandrakanth Nair, Mr. Souvik Basu and Mr. Somnath Chanda. The event boasted of a net footfall of 1200 quizzers from top universities and colleges across India.</p>
-    <p class="about-para">The most unique aspect of Quizmaniac BEings among all the IIEST student clubs/societies is the active participation and contribution of the club alumni, who passionately follow weekly sessions of the club and come down all the way to participate in the round-the-year quizzes organized by the club.</p>
-    <p class="about-para">Quizmaniac BEings has had the privilege of hosting and organizing the first competitive event for the freshers every year, in the form of <strong>Nascent Quizzogen — The Freshers' Quiz</strong>. This year witnessed a record participation from the recently admitted first-year students, and the next crop of Quizmaniac BEings are being readied to take on the city and national quizzing circuit legends.</p>
+    <h2 class="section-label">{{ s.about_label }}</h2>
+    <div class="about-copy">
+      {% for para in about %}
+      <p class="about-para">{{ para|rich }}</p>
+      {% endfor %}
+    </div>
   </div>
+  {% endif %}
 </div>
 
-<!-- UPCOMING -->
-<div class="page" id="page-upcoming">
+<!-- UPCOMING / PAST / TEAM -->
+{% for kind in ('upcoming', 'past', 'team') %}
+<div class="page" id="page-{{ kind }}">
   <div class="page-inner">
-    <h2 class="page-title">Upcoming Quizzes</h2>
-    <p class="page-subtitle">Competitions &amp; Events</p>
-    <div id="upcomingGrid"><p class="loading">Loading…</p></div>
-    <div id="adminUpcomingPanel" class="hidden"></div>
+    <div class="page-heading">
+      <h2 class="page-title">{{ s[kind ~ '_title'] }}</h2>
+      <p class="page-subtitle">{{ s[kind ~ '_subtitle'] }}</p>
+    </div>
+    <div id="{{ kind }}Admin" class="page-admin hidden"></div>
+    <div id="{{ kind }}Grid" {% if kind == 'upcoming' %}data-empty="{{ s.upcoming_empty }}"{% endif %}><p class="loading">Loading…</p></div>
   </div>
 </div>
+{% endfor %}
 
-<!-- PAST -->
-<div class="page" id="page-past">
-  <div class="page-inner">
-    <h2 class="page-title">Past Events</h2>
-    <p class="page-subtitle">Our Legacy</p>
-    <div id="pastGrid"><p class="loading">Loading…</p></div>
-    <div id="adminPastPanel" class="hidden"></div>
-  </div>
+<!-- LIVE QUIZ (Google Form) -->
+<div class="page" id="page-live">
+  <div class="page-inner" id="liveQuiz"></div>
 </div>
 
-<!-- TEAM -->
-<div class="page" id="page-team">
-  <div class="page-inner">
-    <h2 class="page-title">Current Team</h2>
-    <p class="page-subtitle">The Minds Behind QMB</p>
-    <div id="teamGrid"><p class="loading">Loading…</p></div>
-    <div id="adminTeamPanel" class="hidden"></div>
-  </div>
+<!-- SITE SETTINGS (admin) -->
+<div class="page" id="page-settings">
+  <div class="page-inner" id="settingsPanel"></div>
 </div>
 
 <!-- FOOTER -->
 <footer>
   <div class="footer-inner">
     <div>
-      <img class="footer-logo" src="/static/Qmb%20logo%20(better%20and%20in%20white)%20(1).png" alt="QMB">
-      <span class="footer-name">Quizmaniac BEings</span>
-      <p class="footer-tagline">The oldest and most prestigious cultural society of IIEST Shibpur. Established 2008.</p>
+      <img class="footer-logo" src="{{ s.logo }}" alt="QMB">
+      <span class="footer-name">{{ s.brand_name }}</span>
+      <p class="footer-tagline">{{ s.footer_tagline }}</p>
     </div>
     <div class="footer-col">
       <h4>Contact</h4>
-      <p>📞 Phone 1: <em>Add Later</em></p>
-      <p>📞 Phone 2: <em>Add Later</em></p>
-      <a href="mailto:qmb.iiest@gmail.com">✉ qmb.iiest@gmail.com</a>
+      {% if s.phone1 %}<p>📞 {{ s.phone1 }}</p>{% endif %}
+      {% if s.phone2 %}<p>📞 {{ s.phone2 }}</p>{% endif %}
+      {% if s.email %}<a href="mailto:{{ s.email }}">✉ {{ s.email }}</a>{% endif %}
     </div>
     <div class="footer-col">
       <h4>Location</h4>
-      <p>2nd Floor, Amenities</p>
-      <p>IIEST Shibpur, Howrah</p>
-      <p>West Bengal, India</p>
+      {% for line in s.location.splitlines() %}<p>{{ line }}</p>
+      {% endfor %}
     </div>
   </div>
   <div class="footer-bottom">
-    <span>© 2024 Quizmaniac BEings, IIEST Shibpur</span>
-    <span>Est. 9th April, 2008</span>
+    <span>{{ s.copyright }}</span>
+    <span>{{ s.footer_note }}</span>
   </div>
 </footer>
+
+<!-- ADD / EDIT FORM (admin) -->
+<dialog class="modal edit-dialog" id="editDialog"></dialog>
 
 <!-- LOGIN MODAL -->
 <div class="modal-overlay" id="loginModal">
   <div class="modal">
     <h2>Admin Access</h2>
-    <p class="sub">Enter credentials to manage QMB content. All changes persist to YAML files.</p>
+    <p class="sub">Enter credentials to manage QMB content.</p>
     <input type="text" id="adminUser" placeholder="Username" autocomplete="username">
     <input type="password" id="adminPass" placeholder="Password" autocomplete="current-password">
     <div class="modal-error" id="loginError">Invalid credentials. Please try again.</div>
@@ -272,340 +392,6 @@
   </div>
 </div>
 
-<script>
-// ── State ──────────────────────────────────────────────────────────────────
-let isAdmin = false;
-
-// ── API ────────────────────────────────────────────────────────────────────
-async function api(method, url, body = null, isForm = false) {
-  const opts = { method, headers: {} };
-  if (body) {
-    if (isForm) {
-      opts.body = body; // FormData
-    } else {
-      opts.headers['Content-Type'] = 'application/json';
-      opts.body = JSON.stringify(body);
-    }
-  }
-  try {
-    const res = await fetch(url, opts);
-    const ct = res.headers.get('content-type') || '';
-    let payload;
-    if (ct.includes('application/json')) payload = await res.json(); else payload = await res.text();
-    if (!res.ok) {
-      const errMsg = (payload && payload.error) ? payload.error : (typeof payload === 'string' ? payload : JSON.stringify(payload));
-      throw new Error(errMsg || `Request failed: ${res.status}`);
-    }
-    return payload;
-  } catch (err) {
-    console.error('API error', method, url, err);
-    throw err;
-  }
-}
-
-// ── Navigation ─────────────────────────────────────────────────────────────
-function showPage(id, btn) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('nav button:not(.btn-admin)').forEach(b => b.classList.remove('active'));
-  document.getElementById('page-' + id).classList.add('active');
-  if (btn) btn.classList.add('active');
-  if (id === 'upcoming') loadUpcoming();
-  if (id === 'past')     loadPast();
-  if (id === 'team')     loadTeam();
-}
-
-// ── Escape helper ──────────────────────────────────────────────────────────
-function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
-
-// ── UPCOMING ───────────────────────────────────────────────────────────────
-async function loadUpcoming() {
-  const grid = document.getElementById('upcomingGrid');
-  grid.innerHTML = '<p class="loading">Loading…</p>';
-  try {
-    const data = await api('GET', '/api/upcoming');
-    if (!data || !data.length) {
-      grid.innerHTML = '<p style="color:var(--muted);font-size:.85rem;">No upcoming quizzes at the moment. Check back soon.</p>';
-    } else {
-      grid.innerHTML = `<div class="quiz-grid">${data.map((q, i) => `
-      <div class="quiz-card">
-        ${q.poster_url ? `<img src="${esc(q.poster_url)}" class="quiz-poster-img" alt="poster">` : '<div class="quiz-poster-placeholder">Event Poster</div>'}
-        <div class="quiz-body">
-          <div class="quiz-title">${esc(q.title)}</div>
-          <div class="quiz-desc">${esc(q.description)}</div>
-          <a href="${esc(q.reg_link)}" target="_blank" rel="noopener" class="btn-register">Register Now</a>
-        </div>
-      </div>`).join('')}</div>`;
-    }
-    if (isAdmin) renderAdminUpcoming(data);
-  } catch (err) {
-    grid.innerHTML = `<p class="error-msg">Failed to load upcoming quizzes. (${esc(err.message)})</p>`;
-  }
-}
-
-function renderAdminUpcoming(data) {
-  const panel = document.getElementById('adminUpcomingPanel');
-  panel.classList.remove('hidden');
-  panel.innerHTML = `
-    <div class="admin-section">
-      <h3>Manage Upcoming Quizzes</h3>
-      <div id="uqList">${data.map((q,i) => `
-        <div class="admin-list-item">
-          <span>${esc(q.title)}</span>
-          <button class="btn-remove" onclick="removeUpcoming(${i})">Remove</button>
-        </div>`).join('')}
-      </div>
-      <br>
-      <div class="admin-form">
-        <input type="text"  id="nqTitle" placeholder="Event Title *">
-        <input type="text"  id="nqDesc"  placeholder="Description">
-        <input type="url"   id="nqLink"  placeholder="Registration URL (https://...)">
-        <label style="font-size:.75rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;">Event Poster Image</label>
-        <input type="file"  id="nqPoster" accept="image/*" style="color:var(--silver);">
-        <button class="btn-add" onclick="addUpcoming()">+ Add Quiz</button>
-        <span id="uqMsg" class="hidden"></span>
-      </div>
-    </div>`;
-}
-
-async function addUpcoming() {
-  const fd = new FormData();
-  fd.append('title',       document.getElementById('nqTitle').value.trim());
-  fd.append('description', document.getElementById('nqDesc').value.trim());
-  fd.append('reg_link',    document.getElementById('nqLink').value.trim());
-  const poster = document.getElementById('nqPoster').files[0];
-  if (poster) fd.append('poster', poster);
-  const res = await api('POST', '/api/upcoming', fd, true);
-  const msg = document.getElementById('uqMsg');
-  if (res.ok) {
-    msg.textContent = '✓ Added successfully.'; msg.className = 'success-msg';
-    ['nqTitle','nqDesc','nqLink'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('nqPoster').value = '';
-    loadUpcoming();
-  } else {
-    msg.textContent = res.error || 'Error.'; msg.className = 'error-msg';
-  }
-  msg.classList.remove('hidden');
-  setTimeout(() => msg.classList.add('hidden'), 3000);
-}
-
-async function removeUpcoming(idx) {
-  await api('DELETE', `/api/upcoming/${idx}`);
-  loadUpcoming();
-}
-
-// ── PAST EVENTS ────────────────────────────────────────────────────────────
-async function loadPast() {
-  const grid = document.getElementById('pastGrid');
-  grid.innerHTML = '<p class="loading">Loading…</p>';
-  try {
-    const data = await api('GET', '/api/past');
-    grid.innerHTML = `<div class="events-grid">${data.map((e,i) => `
-    <div class="event-card">
-      <div>
-        <div class="event-title">${esc(e.title)}</div>
-        <div class="event-desc">${esc(e.description)}</div>
-      </div>
-      <div class="event-photos">
-        ${e.photos && e.photos.length
-          ? e.photos.map(p => `<img src="${esc(p)}" class="event-photo" alt="photo">`).join('')
-          : '<div class="event-photo-placeholder">No Photos</div>'}
-      </div>
-    </div>`).join('')}</div>`;
-    if (isAdmin) renderAdminPast(data);
-  } catch (err) {
-    grid.innerHTML = `<p class="error-msg">Failed to load past events. (${esc(err.message)})</p>`;
-  }
-}
-
-function renderAdminPast(data) {
-  const panel = document.getElementById('adminPastPanel');
-  panel.classList.remove('hidden');
-  panel.innerHTML = `
-    <div class="admin-section">
-      <h3>Manage Past Events</h3>
-      <div>${data.map((e,i) => `
-        <div class="admin-list-item">
-          <span>${esc(e.title)}</span>
-          <button class="btn-remove" onclick="removePast(${i})">Remove</button>
-        </div>`).join('')}</div>
-      <br>
-      <div class="admin-form">
-        <input type="text" id="peTitle" placeholder="Event Title *">
-        <textarea id="peDesc" placeholder="Description"></textarea>
-        <label style="font-size:.75rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;">Event Photos (multiple)</label>
-        <input type="file" id="pePhotos" accept="image/*" multiple style="color:var(--silver);">
-        <button class="btn-add" onclick="addPast()">+ Add Event</button>
-        <span id="peMsg" class="hidden"></span>
-      </div>
-    </div>`;
-}
-
-async function addPast() {
-  const fd = new FormData();
-  fd.append('title',       document.getElementById('peTitle').value.trim());
-  fd.append('description', document.getElementById('peDesc').value.trim());
-  const files = document.getElementById('pePhotos').files;
-  for (const f of files) fd.append('photos', f);
-  const res = await api('POST', '/api/past', fd, true);
-  const msg = document.getElementById('peMsg');
-  if (res.ok) {
-    msg.textContent = '✓ Added.'; msg.className = 'success-msg';
-    ['peTitle','peDesc'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('pePhotos').value = '';
-    loadPast();
-  } else {
-    msg.textContent = res.error || 'Error.'; msg.className = 'error-msg';
-  }
-  msg.classList.remove('hidden');
-  setTimeout(() => msg.classList.add('hidden'), 3000);
-}
-
-async function removePast(idx) {
-  await api('DELETE', `/api/past/${idx}`);
-  loadPast();
-}
-
-// ── TEAM ───────────────────────────────────────────────────────────────────
-async function loadTeam() {
-  const grid = document.getElementById('teamGrid');
-  grid.innerHTML = '<p class="loading">Loading…</p>';
-  try {
-    const data = await api('GET', '/api/team');
-    grid.innerHTML = `<div class="team-grid">${data.map((m,i) => `
-    <div class="team-card">
-      <div class="team-avatar-wrap">
-        ${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : esc(m.name.charAt(0))}
-      </div>
-      <div class="team-name">${esc(m.name)}</div>
-      <div class="team-role">${esc(m.role)}</div>
-    </div>`).join('')}</div>`;
-    if (isAdmin) renderAdminTeam(data);
-  } catch (err) {
-    grid.innerHTML = `<p class="error-msg">Failed to load team members. (${esc(err.message)})</p>`;
-  }
-}
-
-function renderAdminTeam(data) {
-  const panel = document.getElementById('adminTeamPanel');
-  panel.classList.remove('hidden');
-  panel.innerHTML = `
-    <div class="admin-section">
-      <h3>Manage Team Members</h3>
-      <div>${data.map((m,i) => `
-        <div class="admin-list-item">
-          <span>${esc(m.name)} — ${esc(m.role)}</span>
-          <button class="btn-remove" onclick="removeMember(${i})">Remove</button>
-        </div>`).join('')}</div>
-      <br>
-      <div class="admin-form">
-        <input type="text" id="tmName"  placeholder="Full Name *">
-        <input type="text" id="tmRole"  placeholder="Role / Title">
-        <label style="font-size:.75rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;">Member Photo</label>
-        <input type="file" id="tmPhoto" accept="image/*" style="color:var(--silver);">
-        <button class="btn-add" onclick="addMember()">+ Add Member</button>
-        <span id="tmMsg" class="hidden"></span>
-      </div>
-    </div>`;
-}
-
-async function addMember() {
-  const fd = new FormData();
-  fd.append('name', document.getElementById('tmName').value.trim());
-  fd.append('role', document.getElementById('tmRole').value.trim());
-  const photo = document.getElementById('tmPhoto').files[0];
-  if (photo) fd.append('photo', photo);
-  const res = await api('POST', '/api/team', fd, true);
-  const msg = document.getElementById('tmMsg');
-  if (res.ok) {
-    msg.textContent = '✓ Added.'; msg.className = 'success-msg';
-    ['tmName','tmRole'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('tmPhoto').value = '';
-    loadTeam();
-  } else {
-    msg.textContent = res.error || 'Error.'; msg.className = 'error-msg';
-  }
-  msg.classList.remove('hidden');
-  setTimeout(() => msg.classList.add('hidden'), 3000);
-}
-
-async function removeMember(idx) {
-  await api('DELETE', `/api/team/${idx}`);
-  loadTeam();
-}
-
-// ── AUTH ───────────────────────────────────────────────────────────────────
-function handleAdminBtn() {
-  if (isAdmin) doLogout(); else openLoginModal();
-}
-
-function openLoginModal() {
-  document.getElementById('loginModal').classList.add('open');
-}
-
-function closeModal() {
-  document.getElementById('loginModal').classList.remove('open');
-  document.getElementById('loginError').style.display = 'none';
-  document.getElementById('adminUser').value = '';
-  document.getElementById('adminPass').value = '';
-}
-
-async function doLogin() {
-  const u = document.getElementById('adminUser').value;
-  const p = document.getElementById('adminPass').value;
-  const res = await api('POST', '/api/login', { username: u, password: p });
-  if (res.ok) {
-    isAdmin = true;
-    closeModal();
-    document.getElementById('adminBanner').classList.remove('hidden');
-    document.getElementById('adminBtn').textContent = 'Log Out';
-    document.getElementById('adminBtn').classList.add('active-admin');
-    // Reload current page to show admin panels
-    const activePage = document.querySelector('.page.active').id.replace('page-','');
-    if (activePage !== 'home') {
-      if (activePage === 'upcoming') loadUpcoming();
-      if (activePage === 'past')     loadPast();
-      if (activePage === 'team')     loadTeam();
-    }
-  } else {
-    document.getElementById('loginError').style.display = 'block';
-  }
-}
-
-async function doLogout() {
-  await api('POST', '/api/logout');
-  isAdmin = false;
-  document.getElementById('adminBanner').classList.add('hidden');
-  document.getElementById('adminBtn').textContent = 'Admin Login';
-  document.getElementById('adminBtn').classList.remove('active-admin');
-  ['adminUpcomingPanel','adminPastPanel','adminTeamPanel'].forEach(id => {
-    const el = document.getElementById(id);
-    el.classList.add('hidden');
-    el.innerHTML = '';
-  });
-}
-
-// ── Init ───────────────────────────────────────────────────────────────────
-(async () => {
-  try {
-    const me = await api('GET', '/api/me');
-    if (me.is_admin) {
-      isAdmin = true;
-      document.getElementById('adminBanner').classList.remove('hidden');
-      document.getElementById('adminBtn').textContent = 'Log Out';
-      document.getElementById('adminBtn').classList.add('active-admin');
-    }
-  } catch (err) {
-    console.warn('Session check failed', err);
-  }
-
-  loadUpcoming();
-  loadPast();
-  loadTeam();
-})();
-
-// Keyboard & backdrop for modal
-document.getElementById('adminPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-document.getElementById('loginModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
-</script>
+<script src="/static/app.js?v={{ version }}"></script>
 </body>
 </html>
